@@ -1,0 +1,8 @@
+__pycache__/
+venv/
+.venv*/
+instance/
+migrations/versions/__pycache__/
+*.pyc
+server.log
+.idea/
