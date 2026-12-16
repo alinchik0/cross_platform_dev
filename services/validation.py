@@ -126,9 +126,13 @@ def validate_note_data(data: Dict[str, Any]) -> Tuple[bool, Optional[str], Dict[
 
 
 def validate_note_update_data(data: Dict[str, Any]) -> Tuple[bool, Optional[str], Dict[str, Any]]:
-	"""Validate payload for updating a note. Title is optional."""
+	"""Validate payload for updating a note. Title is optional, but at least one field must be present."""
 	errors = []
 	sanitized = {}
+
+	allowed_fields = {"title", "content", "category_id", "tags", "linked_note_ids"}
+	if not any(field in data for field in allowed_fields):
+		return False, "At least one field (title, content, category_id, tags, linked_note_ids) must be provided for update.", {}
 
 	if "title" in data:
 		title = str(data["title"]).strip()
