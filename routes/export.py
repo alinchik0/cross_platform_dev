@@ -14,7 +14,7 @@ from services.export_service import (
 	get_notes_for_export
 )
 
-export_bp = Blueprint("export", __name__)
+export_bp = Blueprint("export", __name__, url_prefix="/api/export")
 
 
 @export_bp.route("/docx", methods=["POST"])

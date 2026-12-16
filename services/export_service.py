@@ -1,7 +1,7 @@
 # services/export_service.py
 """Export service for generating TXT, DOCX, and PDF documents.
 
-Implements FR-EX-01 to FR-EX-04, utilizing python-docx and WeasyPrint
+Implements FR-EX-01 to FR-EX-04, utilizing python-docx and fpdf2
 while adhering to NFR-PER-03 (export generation time limits).
 """
 
@@ -13,8 +13,7 @@ from typing import List, Optional
 
 from flask import current_app
 from docx import Document
-from weasyprint import HTML, CSS
-from weasyprint.text.fonts import FontConfiguration
+from fpdf import FPDF
 
 from models.note import Note
 from models.project import Project
@@ -111,56 +110,57 @@ def export_to_docx(notes: List[Note], project_title: str = "Export") -> str:
 
 
 def export_to_pdf(notes: List[Note], project_title: str = "Export") -> str:
-	"""Export notes to a PDF file using WeasyPrint."""
+	"""Export notes to a PDF file using fpdf2 (pure Python, no system dependencies)."""
 	export_folder = os.path.join(current_app.config["UPLOAD_FOLDER"], "exports")
 	os.makedirs(export_folder, exist_ok=True)
 
 	filename = f"export_{uuid.uuid4().hex}.pdf"
 	filepath = os.path.join(export_folder, filename)
 
-	html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="utf-8">
-        <style>
-            body {{ font-family: 'Georgia', serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; }}
-            h1 {{ color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; }}
-            h2 {{ color: #34495e; margin-top: 30px; }}
-            .meta {{ color: #7f8c8d; font-size: 0.9em; font-style: italic; margin-bottom: 20px; }}
-            .note-content {{ margin-bottom: 40px; }}
-            .page-break {{ page-break-before: always; }}
-        </style>
-    </head>
-    <body>
-        <h1>{project_title}</h1>
-        <p class="meta">Exported on: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>
-    """
+	pdf = FPDF()
+	pdf.add_page()
+
+	# Title
+	pdf.set_font("Helvetica", "B", 16)
+	pdf.cell(0, 10, project_title, align="C")
+	pdf.ln(10)
+
+	# Date
+	pdf.set_font("Helvetica", "", 10)
+	pdf.cell(0, 10, f"Exported on: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", align="C")
+	pdf.ln(15)
 
 	for i, note in enumerate(notes):
 		if i > 0:
-			html_content += '<div class="page-break"></div>'
+			pdf.add_page()
 
-		html_content += f"<h2>{note.title}</h2>"
+		# Note Title
+		pdf.set_font("Helvetica", "B", 14)
+		pdf.cell(0, 10, note.title)
+		pdf.ln(8)
 
+		# Metadata
+		pdf.set_font("Helvetica", "I", 10)
 		meta_parts = []
 		if note.category:
 			meta_parts.append(f"Category: {note.category.name}")
 		if note.tags:
 			meta_parts.append(f"Tags: {', '.join([t.name for t in note.tags])}")
 		if meta_parts:
-			html_content += f"<p class='meta'>{' | '.join(meta_parts)}</p>"
+			pdf.cell(0, 8, " | ".join(meta_parts))
+			pdf.ln(8)
 
-		content = note.content or "<p><em>No content</em></p>"
-		html_content += f"<div class='note-content'>{content}</div>"
+		# Content
+		pdf.set_font("Helvetica", "", 11)
+		content = note.content or "<em>No content</em>"
+		clean_content = strip_html_tags(content)
+		if not clean_content:
+			clean_content = "No content"
 
-	html_content += "</body></html>"
+		pdf.multi_cell(0, 6, clean_content)
+		pdf.ln(5)
 
-	font_config = FontConfiguration()
-	html = HTML(string=html_content)
-	css = CSS(string="body { font-family: 'Georgia', serif; }", font_config=font_config)
-	html.write_pdf(filepath, stylesheets=[css], font_config=font_config)
-
+	pdf.output(filepath)
 	return filepath
 
 
