@@ -31,20 +31,12 @@ def sanitize_text(value: str) -> str:
 
 
 def sanitize_html(value: str) -> str:
-	"""Sanitize HTML content by stripping dangerous tags and attributes.
-
-	Note: For production, consider adding `bleach` to requirements.txt with an
-	allowlist of safe tags (e.g., b, i, u, h1-h6, ul, ol, li, a). This basic
-	implementation removes script/style tags and javascript: URLs to prevent
-	common XSS vectors, addressing NFR-SEC-04.
-	"""
+	"""Sanitize HTML content by stripping dangerous tags and attributes."""
 	if not value:
 		return value
 
-	# Remove script and style blocks
 	cleaned = re.sub(r'(?is)<(script|style).*?>.*?</\1>', '', value)
 	cleaned = re.sub(r'(?is)<(script|style).*?/>', '', cleaned)
-	# Remove javascript: URLs (case-insensitive, with optional whitespace)
 	cleaned = re.sub(r'(?i)javascript\s*:', '', cleaned)
 	return cleaned.strip()
 
@@ -81,7 +73,7 @@ def validate_project_data(data: Dict[str, Any]) -> Tuple[bool, Optional[str], Di
 
 
 def validate_note_data(data: Dict[str, Any]) -> Tuple[bool, Optional[str], Dict[str, Any]]:
-	"""Validate payload for creating or updating a note."""
+	"""Validate payload for creating a note (title is required)."""
 	errors = []
 	sanitized = {}
 
@@ -108,6 +100,58 @@ def validate_note_data(data: Dict[str, Any]) -> Tuple[bool, Optional[str], Dict[
 			sanitized["category_id"] = data["category_id"]
 	else:
 		sanitized["category_id"] = None
+
+	if "tags" in data:
+		if not isinstance(data["tags"], list):
+			errors.append("tags must be a list of strings.")
+		else:
+			sanitized["tags"] = [
+				sanitize_text(str(tag).strip())
+				for tag in data["tags"] if str(tag).strip()
+			]
+
+	if "linked_note_ids" in data:
+		if not isinstance(data["linked_note_ids"], list):
+			errors.append("linked_note_ids must be a list of integers.")
+		else:
+			sanitized["linked_note_ids"] = [
+				int(nid) for nid in data["linked_note_ids"]
+				if isinstance(nid, int) and nid > 0
+			]
+
+	if errors:
+		return False, "; ".join(errors), {}
+
+	return True, None, sanitized
+
+
+def validate_note_update_data(data: Dict[str, Any]) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+	"""Validate payload for updating a note. Title is optional."""
+	errors = []
+	sanitized = {}
+
+	if "title" in data:
+		title = str(data["title"]).strip()
+		if not title:
+			errors.append("Title cannot be empty if provided.")
+		else:
+			is_valid_len, err_len = validate_string_length(title, 255, "Title")
+			if not is_valid_len:
+				errors.append(err_len)
+			else:
+				sanitized["title"] = sanitize_text(title)
+
+	if "content" in data:
+		sanitized["content"] = sanitize_html(str(data["content"])) if data["content"] is not None else None
+
+	if "category_id" in data:
+		if data["category_id"] is not None:
+			if not isinstance(data["category_id"], int) or data["category_id"] <= 0:
+				errors.append("category_id must be a positive integer.")
+			else:
+				sanitized["category_id"] = data["category_id"]
+		else:
+			sanitized["category_id"] = None
 
 	if "tags" in data:
 		if not isinstance(data["tags"], list):
