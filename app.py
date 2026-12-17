@@ -1,80 +1,90 @@
-# app.py
+"""Writer's Map — application entry point.
+
+Run with:  python app.py
+Serves the local development server at http://localhost:5000.
+"""
+
 import os
+from typing import Optional
+
 from flask import Flask, jsonify
+
+import models  # noqa: F401  (registers all tables on db.metadata for Alembic)
 from config import config_by_name
 from extensions import db, migrate
-import models  # noqa: F401 - Required to register tables with Alembic
 from routes import register_blueprints
 
+def create_app(config_name: Optional[str] = None) -> Flask:
+    """Application factory.
+
+    Args:
+        config_name: One of 'development', 'testing', 'production'.
+            Falls back to the WRITERS_MAP_CONFIG env var, then
+            'development' for the single-command local workflow.
+
+    Returns:
+        Flask: A fully configured application instance.
+    """
+    if config_name is None:
+        config_name = os.environ.get("WRITERS_MAP_CONFIG", "development")
+
+    app = Flask(__name__, instance_relative_config=True)
+    app.config.from_object(config_by_name[config_name])
+
+    _ensure_local_directories(app)
+
+    db.init_app(app)
+    migrate.init_app(app, db)
+    register_blueprints(app)
+
+    _register_cli(app)
+    _register_error_handlers(app)
+
+    return app
 
 def _ensure_local_directories(app: Flask) -> None:
-	"""Ensure required local directories exist."""
-	os.makedirs(app.config["INSTANCE_DIR"], exist_ok=True)
-	os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
-
+    """Create the instance and upload folders if they do not exist yet."""
+    os.makedirs(app.instance_path, exist_ok=True)
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
 def _register_cli(app: Flask) -> None:
-	"""Register custom CLI commands."""
+    """Register custom ``flask`` CLI commands."""
 
-	@app.cli.command("init-db")
-	def init_db():
-		"""Initialize the database."""
-		db.create_all()
-		print("Database initialized.")
+    @app.cli.command("init-db")
+    def init_db_command() -> None:
+        """Create all tables directly from model metadata (dev shortcut)."""
+        db.create_all()
+        print("Database tables created.")
 
-	@app.cli.command("reset-db")
-	def reset_db():
-		"""Reset the database (drop and recreate)."""
-		db.drop_all()
-		db.create_all()
-		print("Database reset.")
-
+    @app.cli.command("reset-db")
+    def reset_db_command() -> None:
+        """Drop and recreate all tables. Destroys all local data."""
+        db.drop_all()
+        db.create_all()
+        print("Database reset: all tables recreated.")
 
 def _register_error_handlers(app: Flask) -> None:
-	"""Register global error handlers returning JSON."""
+    """Install standardized JSON error responses."""
 
-	@app.errorhandler(400)
-	def bad_request(error):
-		return jsonify({"error": "Bad Request", "message": str(error)}), 400
+    @app.errorhandler(404)
+    def not_found(error):
+        return jsonify({"error": "Resource not found"}), 404
 
-	@app.errorhandler(404)
-	def not_found(error):
-		return jsonify({"error": "Not Found", "message": str(error)}), 404
+    @app.errorhandler(400)
+    def bad_request(error):
+        return jsonify({"error": "Bad request"}), 400
 
-	@app.errorhandler(413)
-	def request_entity_too_large(error):
-		return jsonify({"error": "Payload Too Large", "message": "File exceeds maximum allowed size."}), 413
+    @app.errorhandler(413)
+    def payload_too_large(error):
+        return jsonify({"error": "File exceeds the 50MB upload limit"}), 413
 
-	@app.errorhandler(500)
-	def internal_error(error):
-		db.session.rollback()
-		return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred."}), 500
+    @app.errorhandler(500)
+    def internal_error(error):
+        db.session.rollback()
+        app.logger.exception("Unhandled server error")
+        return jsonify({"error": "Internal server error"}), 500
 
-
-def create_app(config_name: str = "development") -> Flask:
-	"""Application factory pattern."""
-	app = Flask(__name__, instance_relative_config=True)
-
-	# Load configuration
-	app.config.from_object(config_by_name[config_name])
-
-	# Ensure directories exist
-	_ensure_local_directories(app)
-
-	# Initialize extensions
-	db.init_app(app)
-	migrate.init_app(app, db)
-
-	# Register blueprints
-	register_blueprints(app)
-
-	# Register CLI and error handlers
-	_register_cli(app)
-	_register_error_handlers(app)
-
-	return app
-
+app = create_app()
 
 if __name__ == "__main__":
-	app = create_app()
-	app.run(host="127.0.0.1", port=5000, debug=app.config["DEBUG"])
+    app.run(host="127.0.0.1", port=5000, debug=app.config["DEBUG"])
