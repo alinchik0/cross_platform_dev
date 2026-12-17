@@ -16,8 +16,8 @@
             <a href="/" class="logo">Writer's Map</a>
             <div class="nav-links">
                 <a href="/" class="nav-link">Dashboard</a>
-                {% if current_project_id %}
-                <a href="/project/{{ current_project_id }}" class="nav-link">Current Project</a>
+                {% if project_id %}
+                <a href="/project/{{ project_id }}" class="nav-link">Current Project</a>
                 {% endif %}
             </div>
         </div>

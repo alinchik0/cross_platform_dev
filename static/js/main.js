@@ -4,35 +4,25 @@
  * Vanilla JavaScript ES6+
  */
 
-// ============================================
-// API Helper Functions
-// ============================================
-
 const API_BASE = '/api';
 
 async function apiCall(endpoint, options = {}) {
     const url = `${API_BASE}${endpoint}`;
     const config = {
-        headers: {
-            'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         ...options,
     };
 
     try {
         const response = await fetch(url, config);
-
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
             throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
         }
-
-        // Check if response is JSON
         const contentType = response.headers.get('content-type');
         if (contentType && contentType.includes('application/json')) {
             return await response.json();
         }
-
         return response;
     } catch (error) {
         console.error('API Error:', error);
@@ -52,10 +42,6 @@ function debounce(func, wait) {
     };
 }
 
-// ============================================
-// Toast Notification System
-// ============================================
-
 function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
     if (!container) return;
@@ -63,23 +49,16 @@ function showToast(message, type = 'info') {
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
     toast.textContent = message;
-
     container.appendChild(toast);
 
     setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transform = 'translateX(100%)';
         setTimeout(() => {
-            if (toast.parentNode) {
-                toast.parentNode.removeChild(toast);
-            }
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
         }, 300);
     }, 3000);
 }
-
-// ============================================
-// Utility Functions
-// ============================================
 
 function getRandomPastelClass() {
     const classes = ['pastel-mint', 'pastel-lavender', 'pastel-peach', 'pastel-yellow', 'pastel-pink'];
@@ -88,12 +67,7 @@ function getRandomPastelClass() {
 
 function formatDate(dateString) {
     if (!dateString) return '';
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-    });
+    return new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 function stripHtml(html) {
@@ -104,20 +78,23 @@ function stripHtml(html) {
 
 function truncateText(text, maxLength) {
     if (!text) return '';
-    if (text.length <= maxLength) return text;
-    return text.substring(0, maxLength) + '...';
+    return text.length <= maxLength ? text : text.substring(0, maxLength) + '...';
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
 }
 
 // ============================================
 // Dashboard Page Logic
 // ============================================
-
 let dashboardInitialized = false;
 
 function initDashboard() {
     if (dashboardInitialized) return;
     dashboardInitialized = true;
-
     loadProjects();
     setupModalListeners();
 }
@@ -125,23 +102,18 @@ function initDashboard() {
 async function loadProjects() {
     const grid = document.getElementById('projects-grid');
     const emptyState = document.getElementById('empty-state');
-
     if (!grid) return;
 
     try {
         const projects = await apiCall('/projects');
-
         if (!projects || projects.length === 0) {
             grid.innerHTML = '';
             if (emptyState) emptyState.style.display = 'block';
             return;
         }
-
         if (emptyState) emptyState.style.display = 'none';
-
         grid.innerHTML = projects.map(project => createProjectCard(project)).join('');
 
-        // Add event listeners to cards
         grid.querySelectorAll('.project-card').forEach(card => {
             card.addEventListener('click', (e) => {
                 if (!e.target.classList.contains('delete-btn')) {
@@ -153,53 +125,36 @@ async function loadProjects() {
         grid.querySelectorAll('.delete-btn').forEach(btn => {
             btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
-                const projectId = btn.closest('.project-card').dataset.projectId;
-                await deleteProject(projectId);
+                await deleteProject(btn.closest('.project-card').dataset.projectId);
             });
         });
-
     } catch (error) {
         showToast('Failed to load projects', 'error');
-        console.error(error);
     }
 }
 
 function createProjectCard(project) {
-    const pastelClass = getRandomPastelClass();
-    const noteCount = project.note_count || 0;
-    const lastUpdated = formatDate(project.updated_at || project.created_at);
-
     return `
-        <div class="project-card ${pastelClass}" data-project-id="${project.id}">
+        <div class="project-card ${getRandomPastelClass()}" data-project-id="${project.id}">
             <button class="delete-btn" title="Delete project">&times;</button>
             <h3>${escapeHtml(project.title)}</h3>
             <p>${escapeHtml(truncateText(project.description || '', 100))}</p>
             <div class="project-meta">
-                <span>${noteCount} notes</span>
-                <span>${lastUpdated}</span>
+                <span>${project.note_count || 0} notes</span>
+                <span>${formatDate(project.updated_at || project.created_at)}</span>
             </div>
         </div>
     `;
 }
 
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
 async function deleteProject(projectId) {
-    if (!confirm('Are you sure you want to delete this project? This action cannot be undone.')) {
-        return;
-    }
-
+    if (!confirm('Are you sure you want to delete this project? This action cannot be undone.')) return;
     try {
         await apiCall(`/projects/${projectId}`, { method: 'DELETE' });
         showToast('Project deleted successfully', 'success');
         loadProjects();
     } catch (error) {
         showToast('Failed to delete project', 'error');
-        console.error(error);
     }
 }
 
@@ -212,49 +167,30 @@ function setupModalListeners() {
 
     if (!modal || !newProjectBtn) return;
 
-    newProjectBtn.addEventListener('click', () => {
-        modal.style.display = 'flex';
-    });
-
     const closeModal = () => {
         modal.style.display = 'none';
         if (form) form.reset();
     };
 
+    newProjectBtn.addEventListener('click', () => modal.style.display = 'flex');
     if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
     if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeModal);
-
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-    });
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
     if (form) {
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
-
-            const titleInput = document.getElementById('project-title');
-            const descInput = document.getElementById('project-description');
-
-            const title = titleInput.value.trim();
-            const description = descInput.value.trim();
-
-            if (!title) {
-                showToast('Title is required', 'error');
-                return;
-            }
+            const title = document.getElementById('project-title').value.trim();
+            const description = document.getElementById('project-description').value.trim();
+            if (!title) { showToast('Title is required', 'error'); return; }
 
             try {
-                await apiCall('/projects', {
-                    method: 'POST',
-                    body: JSON.stringify({ title, description }),
-                });
-
+                await apiCall('/projects', { method: 'POST', body: JSON.stringify({ title, description }) });
                 showToast('Project created successfully', 'success');
                 closeModal();
                 loadProjects();
             } catch (error) {
                 showToast('Failed to create project', 'error');
-                console.error(error);
             }
         });
     }
@@ -263,21 +199,17 @@ function setupModalListeners() {
 // ============================================
 // Project Page Logic
 // ============================================
-
 let projectPageInitialized = false;
 let currentProjectId = null;
 let activeCategoryId = null;
-let searchTimeout = null;
 
 function initProjectPage() {
     if (projectPageInitialized) return;
     projectPageInitialized = true;
-
     const projectPage = document.querySelector('.project-page');
     if (!projectPage) return;
 
     currentProjectId = parseInt(projectPage.dataset.projectId);
-
     loadProjectDetails();
     loadCategories();
     loadNotes();
@@ -286,30 +218,24 @@ function initProjectPage() {
 
 async function loadProjectDetails() {
     if (!currentProjectId) return;
-
     try {
         const project = await apiCall(`/projects/${currentProjectId}`);
-
         const titleDisplay = document.getElementById('project-title-display');
         const descDisplay = document.getElementById('project-description-display');
-
         if (titleDisplay) titleDisplay.textContent = project.title;
         if (descDisplay) descDisplay.textContent = project.description || '';
     } catch (error) {
         showToast('Failed to load project details', 'error');
-        console.error(error);
     }
 }
 
 async function loadCategories() {
     if (!currentProjectId) return;
-
     const list = document.getElementById('categories-list');
     if (!list) return;
 
     try {
         const categories = await apiCall(`/projects/${currentProjectId}/categories`);
-
         list.innerHTML = categories.map(cat => `
             <li class="category-item ${activeCategoryId === cat.id ? 'active' : ''}" data-category-id="${cat.id}">
                 <span>${escapeHtml(cat.name)}</span>
@@ -317,61 +243,32 @@ async function loadCategories() {
             </li>
         `).join('');
 
-        // Add click handlers
         list.querySelectorAll('.category-item').forEach(item => {
             item.addEventListener('click', () => {
                 const categoryId = parseInt(item.dataset.categoryId);
-                if (activeCategoryId === categoryId) {
-                    activeCategoryId = null;
-                } else {
-                    activeCategoryId = categoryId;
-                }
-                loadCategories(); // Re-render to update active state
+                activeCategoryId = activeCategoryId === categoryId ? null : categoryId;
+                loadCategories();
                 loadNotes();
             });
         });
-
     } catch (error) {
         showToast('Failed to load categories', 'error');
-        console.error(error);
     }
 }
 
 async function addCategory(name) {
     if (!currentProjectId || !name.trim()) return;
-
     try {
-        await apiCall(`/projects/${currentProjectId}/categories`, {
-            method: 'POST',
-            body: JSON.stringify({ name: name.trim() }),
-        });
-
+        await apiCall(`/projects/${currentProjectId}/categories`, { method: 'POST', body: JSON.stringify({ name: name.trim() }) });
         showToast('Category added', 'success');
         loadCategories();
     } catch (error) {
         showToast('Failed to add category', 'error');
-        console.error(error);
-    }
-}
-
-async function deleteCategory(categoryId) {
-    if (!confirm('Delete this category? Notes will become uncategorized.')) return;
-
-    try {
-        await apiCall(`/categories/${categoryId}`, { method: 'DELETE' });
-        showToast('Category deleted', 'success');
-        if (activeCategoryId === categoryId) activeCategoryId = null;
-        loadCategories();
-        loadNotes();
-    } catch (error) {
-        showToast('Failed to delete category', 'error');
-        console.error(error);
     }
 }
 
 async function loadNotes() {
     if (!currentProjectId) return;
-
     const grid = document.getElementById('notes-grid');
     const noNotesMsg = document.getElementById('no-notes-message');
     if (!grid) return;
@@ -381,34 +278,21 @@ async function loadNotes() {
     const sortSelect = document.getElementById('sort-select');
 
     let endpoint = `/projects/${currentProjectId}/notes?`;
-
-    if (activeCategoryId) {
-        endpoint += `category_id=${activeCategoryId}&`;
-    }
-    if (searchInput && searchInput.value.trim()) {
-        endpoint += `search=${encodeURIComponent(searchInput.value.trim())}&`;
-    }
-    if (tagFilterInput && tagFilterInput.value.trim()) {
-        endpoint += `tag=${encodeURIComponent(tagFilterInput.value.trim())}&`;
-    }
-    if (sortSelect && sortSelect.value) {
-        endpoint += `sort=${sortSelect.value}`;
-    }
+    if (activeCategoryId) endpoint += `category_id=${activeCategoryId}&`;
+    if (searchInput && searchInput.value.trim()) endpoint += `search=${encodeURIComponent(searchInput.value.trim())}&`;
+    if (tagFilterInput && tagFilterInput.value.trim()) endpoint += `tag=${encodeURIComponent(tagFilterInput.value.trim())}&`;
+    if (sortSelect && sortSelect.value) endpoint += `sort=${sortSelect.value}`;
 
     try {
         const notes = await apiCall(endpoint);
-
         if (!notes || notes.length === 0) {
             grid.innerHTML = '';
             if (noNotesMsg) noNotesMsg.style.display = 'block';
             return;
         }
-
         if (noNotesMsg) noNotesMsg.style.display = 'none';
-
         grid.innerHTML = notes.map(note => createNoteCard(note)).join('');
 
-        // Add event listeners
         grid.querySelectorAll('.note-card').forEach(card => {
             card.addEventListener('click', (e) => {
                 if (!e.target.classList.contains('note-delete-btn')) {
@@ -420,101 +304,64 @@ async function loadNotes() {
         grid.querySelectorAll('.note-delete-btn').forEach(btn => {
             btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
-                const noteId = btn.closest('.note-card').dataset.noteId;
-                await deleteNote(noteId);
+                await deleteNote(btn.closest('.note-card').dataset.noteId);
             });
         });
-
     } catch (error) {
         showToast('Failed to load notes', 'error');
-        console.error(error);
     }
 }
 
 function createNoteCard(note) {
-    const pastelClass = getRandomPastelClass();
     const preview = truncateText(stripHtml(note.content || ''), 100);
-    const date = formatDate(note.created_at);
-
     let tagsHtml = '';
     if (note.tags && note.tags.length > 0) {
-        tagsHtml = `<div class="tags-container">${note.tags.map(tag =>
-            `<span class="tag-pill">${escapeHtml(tag)}</span>`
-        ).join('')}</div>`;
+        tagsHtml = `<div class="tags-container">${note.tags.map(tag => `<span class="tag-pill">${escapeHtml(tag)}</span>`).join('')}</div>`;
     }
-
-    let categoryBadge = '';
-    if (note.category_name) {
-        categoryBadge = `<span class="category-badge">${escapeHtml(note.category_name)}</span>`;
-    }
+    let categoryBadge = note.category_name ? `<span class="category-badge">${escapeHtml(note.category_name)}</span>` : '';
 
     return `
-        <div class="note-card ${pastelClass}" data-note-id="${note.id}">
+        <div class="note-card ${getRandomPastelClass()}" data-note-id="${note.id}">
             <button class="note-delete-btn" title="Delete note">&times;</button>
             <h4>${escapeHtml(note.title || 'Untitled')}</h4>
             ${categoryBadge}
             ${tagsHtml}
             <div class="note-preview">${preview}</div>
-            <div class="note-meta">
-                <span>${date}</span>
-            </div>
+            <div class="note-meta"><span>${formatDate(note.created_at)}</span></div>
         </div>
     `;
 }
 
 async function deleteNote(noteId) {
     if (!confirm('Delete this note?')) return;
-
     try {
         await apiCall(`/notes/${noteId}`, { method: 'DELETE' });
         showToast('Note deleted', 'success');
         loadNotes();
     } catch (error) {
         showToast('Failed to delete note', 'error');
-        console.error(error);
     }
 }
 
 function setupProjectPageListeners() {
-    // Add Category
     const addCatBtn = document.getElementById('add-category-btn');
     const newCatInput = document.getElementById('new-category-input');
-
     if (addCatBtn && newCatInput) {
-        addCatBtn.addEventListener('click', () => {
-            addCategory(newCatInput.value);
-            newCatInput.value = '';
-        });
-
+        addCatBtn.addEventListener('click', () => { addCategory(newCatInput.value); newCatInput.value = ''; });
         newCatInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                addCategory(newCatInput.value);
-                newCatInput.value = '';
-            }
+            if (e.key === 'Enter') { addCategory(newCatInput.value); newCatInput.value = ''; }
         });
     }
 
-    // Search with debounce
     const searchInput = document.getElementById('search-input');
-    if (searchInput) {
-        const debouncedSearch = debounce(loadNotes, 300);
-        searchInput.addEventListener('input', debouncedSearch);
-    }
+    if (searchInput) searchInput.addEventListener('input', debounce(loadNotes, 300));
 
-    // Tag filter with debounce
     const tagFilterInput = document.getElementById('tag-filter-input');
-    if (tagFilterInput) {
-        const debouncedTagFilter = debounce(loadNotes, 300);
-        tagFilterInput.addEventListener('input', debouncedTagFilter);
-    }
+    if (tagFilterInput) tagFilterInput.addEventListener('input', debounce(loadNotes, 300));
 
-    // Sort
     const sortSelect = document.getElementById('sort-select');
-    if (sortSelect) {
-        sortSelect.addEventListener('change', loadNotes);
-    }
+    if (sortSelect) sortSelect.addEventListener('change', loadNotes);
 
-    // Clear filters
     const clearFiltersBtn = document.getElementById('clear-filters-btn');
     if (clearFiltersBtn) {
         clearFiltersBtn.addEventListener('click', () => {
@@ -531,7 +378,6 @@ function setupProjectPageListeners() {
 // ============================================
 // Editor Page Logic
 // ============================================
-
 let editorInitialized = false;
 let tinymceInstance = null;
 let autoSaveInterval = null;
@@ -551,18 +397,11 @@ function initEditor() {
     currentEditorProjectId = parseInt(editorPage.dataset.projectId);
     const noteIdAttr = editorPage.dataset.noteId;
     isNewNote = editorPage.dataset.isNew === 'true';
-
-    if (noteIdAttr && !isNewNote) {
-        currentNoteId = parseInt(noteIdAttr);
-    }
+    currentNoteId = (noteIdAttr && !isNewNote) ? parseInt(noteIdAttr) : null;
 
     loadCategoriesForEditor();
     loadAllNotesForLinking();
-
-    if (currentNoteId && !isNewNote) {
-        loadNote(currentNoteId);
-    }
-
+    if (currentNoteId && !isNewNote) loadNote(currentNoteId);
     initializeTinyMCE();
     setupEditorListeners();
     startAutoSave();
@@ -570,41 +409,25 @@ function initEditor() {
 
 async function loadCategoriesForEditor() {
     if (!currentEditorProjectId) return;
-
     const select = document.getElementById('category-select');
     if (!select) return;
-
     try {
         const categories = await apiCall(`/projects/${currentEditorProjectId}/categories`);
-
         select.innerHTML = '<option value="">Uncategorized</option>' +
-            categories.map(cat =>
-                `<option value="${cat.id}">${escapeHtml(cat.name)}</option>`
-            ).join('');
-    } catch (error) {
-        console.error('Failed to load categories for editor:', error);
-    }
+            categories.map(cat => `<option value="${cat.id}">${escapeHtml(cat.name)}</option>`).join('');
+    } catch (error) { console.error('Failed to load categories for editor:', error); }
 }
 
 async function loadAllNotesForLinking() {
     if (!currentEditorProjectId) return;
-
     const select = document.getElementById('link-note-select');
     if (!select) return;
-
     try {
         const notes = await apiCall(`/projects/${currentEditorProjectId}/notes`);
-
-        // Exclude current note if editing existing
         const filteredNotes = notes.filter(n => n.id !== currentNoteId);
-
         select.innerHTML = '<option value="">Select note to link...</option>' +
-            filteredNotes.map(note =>
-                `<option value="${note.id}">${escapeHtml(note.title || 'Untitled')}</option>`
-            ).join('');
-    } catch (error) {
-        console.error('Failed to load notes for linking:', error);
-    }
+            filteredNotes.map(note => `<option value="${note.id}">${escapeHtml(note.title || 'Untitled')}</option>`).join('');
+    } catch (error) { console.error('Failed to load notes for linking:', error); }
 }
 
 async function loadNote(noteId) {
@@ -615,23 +438,17 @@ async function loadNote(noteId) {
         const titleInput = document.getElementById('note-title');
         if (titleInput) titleInput.value = note.title || '';
 
-        if (tinymceInstance) {
-            tinymceInstance.setContent(note.content || '');
-        }
+        if (tinymceInstance) tinymceInstance.setContent(note.content || '');
 
         const categorySelect = document.getElementById('category-select');
-        if (categorySelect && note.category_id) {
-            categorySelect.value = note.category_id;
-        }
+        if (categorySelect && note.category_id) categorySelect.value = note.category_id;
 
         renderTags(note.tags || []);
         renderLinkedNotes(note.linked_notes || []);
         renderAttachments(note.attachments || []);
-
         setAutosaveStatus('saved');
     } catch (error) {
         showToast('Failed to load note', 'error');
-        console.error(error);
     }
 }
 
@@ -648,16 +465,9 @@ function initializeTinyMCE() {
         branding: false,
         content_style: 'body { font-family: Merriweather, serif; font-size: 16px; line-height: 1.8; }',
         setup: function(editor) {
-            editor.on('change', function() {
-                markAsUnsaved();
-            });
-            editor.on('keyup', function() {
-                markAsUnsaved();
-            });
+            editor.on('change keyup', () => markAsUnsaved());
         }
-    }).then(instance => {
-        tinymceInstance = instance;
-    });
+    }).then(instance => { tinymceInstance = instance; });
 }
 
 function markAsUnsaved() {
@@ -668,45 +478,26 @@ function markAsUnsaved() {
 function setAutosaveStatus(status) {
     const indicator = document.getElementById('autosave-indicator');
     if (!indicator) return;
-
     const dot = indicator.querySelector('.indicator-dot');
     const text = indicator.querySelector('.indicator-text');
-
     if (!dot || !text) return;
 
     dot.className = 'indicator-dot';
-
-    switch(status) {
-        case 'saving':
-            dot.classList.add('saving');
-            text.textContent = 'Saving...';
-            break;
-        case 'saved':
-            dot.classList.add('saved');
-            text.textContent = 'Saved';
-            break;
-        case 'unsaved':
-            dot.classList.add('unsaved');
-            text.textContent = 'Unsaved changes';
-            break;
-        default:
-            text.textContent = 'Ready';
-    }
+    if (status === 'saving') { dot.classList.add('saving'); text.textContent = 'Saving...'; }
+    else if (status === 'saved') { dot.classList.add('saved'); text.textContent = 'Saved'; }
+    else if (status === 'unsaved') { dot.classList.add('unsaved'); text.textContent = 'Unsaved changes'; }
+    else { text.textContent = 'Ready'; }
 }
 
 function startAutoSave() {
     if (autoSaveInterval) clearInterval(autoSaveInterval);
-
     autoSaveInterval = setInterval(() => {
-        if (hasUnsavedChanges) {
-            saveNote();
-        }
-    }, 30000); // Auto-save every 30 seconds
+        if (hasUnsavedChanges) saveNote();
+    }, 30000);
 }
 
 async function saveNote() {
     if (!hasUnsavedChanges) return;
-
     setAutosaveStatus('saving');
 
     const titleInput = document.getElementById('note-title');
@@ -718,14 +509,8 @@ async function saveNote() {
     const tags = getCurrentTags();
 
     const payload = {};
-
-    // Only send changed fields
-    if (title !== originalNoteData.title) {
-        payload.title = title;
-    }
-    if (content !== originalNoteData.content) {
-        payload.content = content;
-    }
+    if (title !== originalNoteData.title) payload.title = title;
+    if (content !== originalNoteData.content) payload.content = content;
     if (categoryId !== (originalNoteData.category_id ? String(originalNoteData.category_id) : '')) {
         payload.category_id = categoryId ? parseInt(categoryId) : null;
     }
@@ -741,12 +526,8 @@ async function saveNote() {
 
     try {
         if (currentNoteId) {
-            await apiCall(`/notes/${currentNoteId}`, {
-                method: 'PUT',
-                body: JSON.stringify(payload),
-            });
+            await apiCall(`/notes/${currentNoteId}`, { method: 'PUT', body: JSON.stringify(payload) });
         } else {
-            // Create new note
             const result = await apiCall(`/projects/${currentEditorProjectId}/notes`, {
                 method: 'POST',
                 body: JSON.stringify({
@@ -759,8 +540,6 @@ async function saveNote() {
             currentNoteId = result.id;
             window.history.replaceState({}, '', `/project/${currentEditorProjectId}/note/${currentNoteId}`);
         }
-
-        // Update original data
         Object.assign(originalNoteData, payload);
         hasUnsavedChanges = false;
         setAutosaveStatus('saved');
@@ -768,36 +547,27 @@ async function saveNote() {
     } catch (error) {
         setAutosaveStatus('unsaved');
         showToast('Failed to save note', 'error');
-        console.error(error);
     }
 }
 
-// Tags Management
 function getCurrentTags() {
     const tagsDisplay = document.getElementById('tags-display');
     if (!tagsDisplay) return [];
-
-    const pills = tagsDisplay.querySelectorAll('.tag-pill-editable');
-    return Array.from(pills).map(pill => pill.dataset.tag);
+    return Array.from(tagsDisplay.querySelectorAll('.tag-pill-editable')).map(pill => pill.dataset.tag);
 }
 
 function renderTags(tags) {
     const display = document.getElementById('tags-display');
     if (!display) return;
-
     display.innerHTML = tags.map(tag => `
         <span class="tag-pill-editable" data-tag="${escapeHtml(tag)}">
-            ${escapeHtml(tag)}
-            <span class="tag-remove" data-tag="${escapeHtml(tag)}">&times;</span>
+            ${escapeHtml(tag)} <span class="tag-remove" data-tag="${escapeHtml(tag)}">&times;</span>
         </span>
     `).join('');
 
-    // Add remove handlers
     display.querySelectorAll('.tag-remove').forEach(btn => {
         btn.addEventListener('click', () => {
-            const tagToRemove = btn.dataset.tag;
-            const currentTags = getCurrentTags().filter(t => t !== tagToRemove);
-            renderTags(currentTags);
+            renderTags(getCurrentTags().filter(t => t !== btn.dataset.tag));
             markAsUnsaved();
         });
     });
@@ -806,28 +576,20 @@ function renderTags(tags) {
 function addTag(tagName) {
     const trimmed = tagName.trim();
     if (!trimmed) return;
-
     const currentTags = getCurrentTags();
-    if (currentTags.includes(trimmed)) {
-        showToast('Tag already exists', 'info');
-        return;
-    }
-
+    if (currentTags.includes(trimmed)) { showToast('Tag already exists', 'info'); return; }
     currentTags.push(trimmed);
     renderTags(currentTags);
     markAsUnsaved();
 }
 
-// Linked Notes Management
 function renderLinkedNotes(linkedNotes) {
     const list = document.getElementById('linked-notes-list');
     if (!list) return;
-
     if (!linkedNotes || linkedNotes.length === 0) {
         list.innerHTML = '<p style="font-size: 0.85rem; color: var(--text-secondary);">No linked notes</p>';
         return;
     }
-
     list.innerHTML = linkedNotes.map(ln => `
         <div class="linked-note-item" data-linked-id="${ln.id}">
             <span>${escapeHtml(ln.title || 'Untitled')}</span>
@@ -836,54 +598,35 @@ function renderLinkedNotes(linkedNotes) {
     `).join('');
 
     list.querySelectorAll('.unlink-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-            const targetId = btn.dataset.targetId;
-            await unlinkNote(targetId);
-        });
+        btn.addEventListener('click', () => unlinkNote(btn.dataset.targetId));
     });
 }
 
 async function linkNote(targetNoteId) {
     if (!currentNoteId || !targetNoteId) return;
-
     try {
-        await apiCall(`/notes/${currentNoteId}/link`, {
-            method: 'POST',
-            body: JSON.stringify({ target_note_id: parseInt(targetNoteId) }),
-        });
-
+        await apiCall(`/notes/${currentNoteId}/link`, { method: 'POST', body: JSON.stringify({ target_note_id: parseInt(targetNoteId) }) });
         showToast('Note linked', 'success');
-        // Reload note to get updated linked notes
         await loadNote(currentNoteId);
-    } catch (error) {
-        showToast('Failed to link note', 'error');
-        console.error(error);
-    }
+    } catch (error) { showToast('Failed to link note', 'error'); }
 }
 
 async function unlinkNote(targetId) {
     if (!currentNoteId) return;
-
     try {
         await apiCall(`/notes/${currentNoteId}/link/${targetId}`, { method: 'DELETE' });
         showToast('Link removed', 'success');
         await loadNote(currentNoteId);
-    } catch (error) {
-        showToast('Failed to remove link', 'error');
-        console.error(error);
-    }
+    } catch (error) { showToast('Failed to remove link', 'error'); }
 }
 
-// Attachments Management
 function renderAttachments(attachments) {
     const list = document.getElementById('attachments-list');
     if (!list) return;
-
     if (!attachments || attachments.length === 0) {
         list.innerHTML = '<p style="font-size: 0.85rem; color: var(--text-secondary);">No attachments</p>';
         return;
     }
-
     list.innerHTML = attachments.map(att => `
         <div class="attachment-item">
             <span>${escapeHtml(att.filename || att.name || 'File')}</span>
@@ -893,58 +636,32 @@ function renderAttachments(attachments) {
 }
 
 async function uploadFile(file) {
-    if (!currentNoteId) {
-        showToast('Please save the note before uploading files', 'error');
-        return;
-    }
-
+    if (!currentNoteId) { showToast('Please save the note before uploading files', 'error'); return; }
     const formData = new FormData();
     formData.append('file', file);
 
     const uploadLabel = document.querySelector('.upload-label span');
-    if (uploadLabel) {
-        uploadLabel.textContent = 'Uploading...';
-        uploadLabel.style.pointerEvents = 'none';
-    }
+    if (uploadLabel) { uploadLabel.textContent = 'Uploading...'; uploadLabel.style.pointerEvents = 'none'; }
 
     try {
-        await fetch(`${API_BASE}/notes/${currentNoteId}/upload`, {
-            method: 'POST',
-            body: formData,
-        });
-
+        await fetch(`${API_BASE}/notes/${currentNoteId}/upload`, { method: 'POST', body: formData });
         showToast('File uploaded', 'success');
         await loadNote(currentNoteId);
-    } catch (error) {
-        showToast('Failed to upload file', 'error');
-        console.error(error);
-    } finally {
-        if (uploadLabel) {
-            uploadLabel.textContent = 'Upload File';
-            uploadLabel.style.pointerEvents = 'auto';
-        }
+    } catch (error) { showToast('Failed to upload file', 'error'); }
+    finally {
+        if (uploadLabel) { uploadLabel.textContent = 'Upload File'; uploadLabel.style.pointerEvents = 'auto'; }
     }
 }
 
-// Export Functions
 async function exportNote(format) {
-    if (!currentNoteId) {
-        showToast('Please save the note before exporting', 'error');
-        return;
-    }
-
+    if (!currentNoteId) { showToast('Please save the note before exporting', 'error'); return; }
     try {
         const response = await fetch(`${API_BASE}/export/${format}`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ note_id: currentNoteId }),
         });
-
-        if (!response.ok) {
-            throw new Error(`Export failed: ${response.status}`);
-        }
+        if (!response.ok) throw new Error(`Export failed: ${response.status}`);
 
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);
@@ -955,111 +672,67 @@ async function exportNote(format) {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
-
         showToast(`Exported as ${format.toUpperCase()}`, 'success');
     } catch (error) {
         showToast(`Failed to export as ${format.toUpperCase()}`, 'error');
-        console.error(error);
     }
 }
 
 function setupEditorListeners() {
-    // Title input
     const titleInput = document.getElementById('note-title');
-    if (titleInput) {
-        titleInput.addEventListener('input', markAsUnsaved);
-    }
+    if (titleInput) titleInput.addEventListener('input', markAsUnsaved);
 
-    // Category select
     const categorySelect = document.getElementById('category-select');
-    if (categorySelect) {
-        categorySelect.addEventListener('change', markAsUnsaved);
-    }
+    if (categorySelect) categorySelect.addEventListener('change', markAsUnsaved);
 
-    // Tag input
     const tagInput = document.getElementById('tag-input');
     if (tagInput) {
         tagInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ',') {
                 e.preventDefault();
-                const tags = tagInput.value.split(',').map(t => t.trim()).filter(t => t);
-                tags.forEach(addTag);
+                tagInput.value.split(',').map(t => t.trim()).filter(t => t).forEach(addTag);
                 tagInput.value = '';
             }
         });
-
         tagInput.addEventListener('blur', () => {
-            if (tagInput.value.trim()) {
-                addTag(tagInput.value);
-                tagInput.value = '';
-            }
+            if (tagInput.value.trim()) { addTag(tagInput.value); tagInput.value = ''; }
         });
     }
 
-    // Link note button
     const addLinkBtn = document.getElementById('add-link-btn');
     const linkSelect = document.getElementById('link-note-select');
     if (addLinkBtn && linkSelect) {
         addLinkBtn.addEventListener('click', () => {
-            const selectedId = linkSelect.value;
-            if (selectedId) {
-                linkNote(selectedId);
-                linkSelect.value = '';
-            }
+            if (linkSelect.value) { linkNote(linkSelect.value); linkSelect.value = ''; }
         });
     }
 
-    // File upload
     const fileInput = document.getElementById('file-upload-input');
     if (fileInput) {
         fileInput.addEventListener('change', (e) => {
-            const files = Array.from(e.target.files);
-            files.forEach(uploadFile);
+            Array.from(e.target.files).forEach(uploadFile);
             fileInput.value = '';
         });
     }
 
-    // Export buttons
     document.querySelectorAll('.btn-export').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const format = btn.dataset.format;
-            exportNote(format);
-        });
+        btn.addEventListener('click', () => exportNote(btn.dataset.format));
     });
 
-    // Manual save on Ctrl+S
     document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-            e.preventDefault();
-            saveNote();
-        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveNote(); }
     });
 
-    // Save before leaving
     window.addEventListener('beforeunload', (e) => {
-        if (hasUnsavedChanges) {
-            e.preventDefault();
-            e.returnValue = '';
-        }
+        if (hasUnsavedChanges) { e.preventDefault(); e.returnValue = ''; }
     });
 }
 
 // ============================================
 // Initialization
 // ============================================
-
 document.addEventListener('DOMContentLoaded', () => {
-    // Determine which page we're on and initialize accordingly
-
-    if (document.querySelector('.dashboard-page')) {
-        initDashboard();
-    }
-
-    if (document.querySelector('.project-page')) {
-        initProjectPage();
-    }
-
-    if (document.querySelector('.editor-page')) {
-        initEditor();
-    }
+    if (document.querySelector('.dashboard-page')) initDashboard();
+    if (document.querySelector('.project-page')) initProjectPage();
+    if (document.querySelector('.editor-page')) initEditor();
 });

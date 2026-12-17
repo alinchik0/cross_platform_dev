@@ -36,7 +36,6 @@ body {
     line-height: 1.6;
 }
 
-/* Navbar */
 .navbar {
     background-color: var(--white);
     box-shadow: var(--shadow-sm);
@@ -82,14 +81,12 @@ body {
     color: var(--text-primary);
 }
 
-/* Main Content */
 .main-content {
     max-width: 1400px;
     margin: 0 auto;
     padding: 2rem;
 }
 
-/* Buttons */
 .btn {
     display: inline-block;
     padding: 0.6rem 1.2rem;
@@ -144,16 +141,6 @@ body {
     background-color: #b8c0e0;
 }
 
-.btn-danger {
-    background-color: var(--pink);
-    color: var(--text-primary);
-}
-
-.btn-danger:hover {
-    background-color: #ff9999;
-}
-
-/* Page Headers */
 .page-header {
     display: flex;
     justify-content: space-between;
@@ -166,7 +153,6 @@ body {
     font-weight: 700;
 }
 
-/* Projects Grid (Dashboard) */
 .projects-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -245,14 +231,12 @@ body {
     color: var(--pink);
 }
 
-/* Empty State */
 .empty-state {
     text-align: center;
     padding: 3rem;
     color: var(--text-secondary);
 }
 
-/* Modal */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -276,14 +260,8 @@ body {
 }
 
 @keyframes modalSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .modal-header {
@@ -346,7 +324,6 @@ body {
     padding-top: 1rem;
 }
 
-/* Toast Notifications */
 .toast-container {
     position: fixed;
     bottom: 2rem;
@@ -366,32 +343,14 @@ body {
 }
 
 @keyframes toastSlideIn {
-    from {
-        opacity: 0;
-        transform: translateX(100%);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
+    from { opacity: 0; transform: translateX(100%); }
+    to { opacity: 1; transform: translateX(0); }
 }
 
-.toast.success {
-    background-color: var(--mint);
-    color: var(--text-primary);
-}
+.toast.success { background-color: var(--mint); color: var(--text-primary); }
+.toast.error { background-color: var(--pink); color: var(--text-primary); }
+.toast.info { background-color: var(--lavender); color: var(--text-primary); }
 
-.toast.error {
-    background-color: var(--pink);
-    color: var(--text-primary);
-}
-
-.toast.info {
-    background-color: var(--lavender);
-    color: var(--text-primary);
-}
-
-/* Project Page Layout */
 .project-page {
     display: grid;
     grid-template-columns: 300px 1fr;
@@ -451,13 +410,8 @@ body {
     font-size: 0.9rem;
 }
 
-.category-item:hover {
-    background-color: var(--gray-light);
-}
-
-.category-item.active {
-    background-color: var(--mint);
-}
+.category-item:hover { background-color: var(--gray-light); }
+.category-item.active { background-color: var(--mint); }
 
 .category-count {
     font-size: 0.8rem;
@@ -500,7 +454,6 @@ body {
     font-size: 0.85rem;
 }
 
-/* Notes Area */
 .notes-area {
     display: flex;
     flex-direction: column;
@@ -513,9 +466,7 @@ body {
     margin-bottom: 1.5rem;
 }
 
-.notes-header h2 {
-    font-size: 1.5rem;
-}
+.notes-header h2 { font-size: 1.5rem; }
 
 .notes-grid {
     display: grid;
@@ -534,9 +485,7 @@ body {
     transform: rotate(-0.3deg);
 }
 
-.note-card:nth-child(even) {
-    transform: rotate(0.3deg);
-}
+.note-card:nth-child(even) { transform: rotate(0.3deg); }
 
 .note-card:hover {
     transform: rotate(0deg) translateY(-3px);
@@ -613,19 +562,10 @@ body {
     transition: opacity var(--transition-fast);
 }
 
-.note-card:hover .note-delete-btn {
-    opacity: 1;
-}
+.note-card:hover .note-delete-btn { opacity: 1; }
+.note-delete-btn:hover { color: var(--pink); }
 
-.note-delete-btn:hover {
-    color: var(--pink);
-}
-
-/* Editor Page */
-.editor-page {
-    max-width: 1200px;
-    margin: 0 auto;
-}
+.editor-page { max-width: 1200px; margin: 0 auto; }
 
 .editor-layout {
     display: grid;
@@ -665,32 +605,21 @@ body {
     background-color: var(--gray-medium);
 }
 
-.indicator-dot.saved {
-    background-color: var(--mint);
-}
-
+.indicator-dot.saved { background-color: var(--mint); }
 .indicator-dot.saving {
     background-color: var(--yellow);
     animation: pulse 1s infinite;
 }
-
-.indicator-dot.unsaved {
-    background-color: var(--pink);
-}
+.indicator-dot.unsaved { background-color: var(--pink); }
 
 @keyframes pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.5; }
 }
 
-.export-buttons {
-    display: flex;
-    gap: 0.5rem;
-}
+.export-buttons { display: flex; gap: 0.5rem; }
 
-.editor-content-wrapper {
-    min-height: 500px;
-}
+.editor-content-wrapper { min-height: 500px; }
 
 .note-title-input {
     width: 100%;
@@ -726,7 +655,6 @@ body {
     border-color: var(--mint);
 }
 
-/* Metadata Panel */
 .metadata-panel {
     background-color: var(--white);
     border-radius: var(--radius-lg);
@@ -824,14 +752,9 @@ body {
     font-size: 0.8rem;
 }
 
-.unlink-btn:hover {
-    color: var(--pink);
-}
+.unlink-btn:hover { color: var(--pink); }
 
-.add-link-control {
-    display: flex;
-    gap: 0.5rem;
-}
+.add-link-control { display: flex; gap: 0.5rem; }
 
 .link-dropdown {
     flex: 1;
@@ -859,7 +782,6 @@ body {
     cursor: pointer;
 }
 
-/* TinyMCE Customization */
 .tox-tinymce {
     border: 1px solid var(--gray-medium) !important;
     border-radius: var(--radius-md) !important;
@@ -876,49 +798,17 @@ body {
     border-bottom: 1px solid var(--gray-medium) !important;
 }
 
-/* Responsive Design */
 @media (max-width: 1024px) {
-    .project-page {
-        grid-template-columns: 1fr;
-    }
-
-    .sidebar {
-        position: static;
-        margin-bottom: 1.5rem;
-    }
-
-    .editor-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .metadata-panel {
-        position: static;
-    }
+    .project-page { grid-template-columns: 1fr; }
+    .sidebar { position: static; margin-bottom: 1.5rem; }
+    .editor-layout { grid-template-columns: 1fr; }
+    .metadata-panel { position: static; }
 }
 
 @media (max-width: 768px) {
-    .main-content {
-        padding: 1rem;
-    }
-
-    .projects-grid,
-    .notes-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .page-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 1rem;
-    }
-
-    .nav-container {
-        padding: 1rem;
-    }
-
-    .toast-container {
-        bottom: 1rem;
-        right: 1rem;
-        left: 1rem;
-    }
+    .main-content { padding: 1rem; }
+    .projects-grid, .notes-grid { grid-template-columns: 1fr; }
+    .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .nav-container { padding: 1rem; }
+    .toast-container { bottom: 1rem; right: 1rem; left: 1rem; }
 }
