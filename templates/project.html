@@ -1,0 +1,61 @@
+<!-- templates/project.html -->
+{% extends "base.html" %}
+
+{% block title %}Project - Writer's Map{% endblock %}
+
+{% block content %}
+<div class="project-page" data-project-id="{{ project_id }}">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2 id="project-title-display">Loading...</h2>
+            <p id="project-description-display"></p>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Categories</h3>
+            <ul id="categories-list" class="categories-list">
+                <!-- Categories loaded via JS -->
+            </ul>
+            <div class="add-category-inline">
+                <input type="text" id="new-category-input" placeholder="New category name">
+                <button id="add-category-btn" class="btn btn-small">Add</button>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Filters</h3>
+            <div class="filter-group">
+                <label for="search-input">Search</label>
+                <input type="text" id="search-input" placeholder="Search notes...">
+            </div>
+            <div class="filter-group">
+                <label for="tag-filter-input">Tag Filter</label>
+                <input type="text" id="tag-filter-input" placeholder="Filter by tag...">
+            </div>
+            <div class="filter-group">
+                <label for="sort-select">Sort By</label>
+                <select id="sort-select">
+                    <option value="date_desc">Date (Newest First)</option>
+                    <option value="date_asc">Date (Oldest First)</option>
+                    <option value="title_asc">Title (A-Z)</option>
+                    <option value="title_desc">Title (Z-A)</option>
+                </select>
+            </div>
+            <button id="clear-filters-btn" class="btn btn-secondary btn-full">Clear Filters</button>
+        </div>
+    </aside>
+
+    <main class="notes-area">
+        <header class="notes-header">
+            <h2>Notes</h2>
+            <a href="/project/{{ project_id }}/note/new" class="btn btn-primary">+ New Note</a>
+        </header>
+        <div id="notes-grid" class="notes-grid">
+            <!-- Notes loaded via JS -->
+        </div>
+        <div id="no-notes-message" class="empty-state" style="display: none;">
+            <p>No notes found. Create a new note or adjust your filters.</p>
+        </div>
+    </main>
+</div>
+{% endblock %}

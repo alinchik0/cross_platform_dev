@@ -1,0 +1,74 @@
+<!-- templates/editor.html -->
+{% extends "base.html" %}
+
+{% block title %}Note Editor - Writer's Map{% endblock %}
+
+{% block content %}
+<div class="editor-page"
+     data-note-id="{{ note_id if note_id else '' }}"
+     data-project-id="{{ project_id }}"
+     data-is-new="{{ 'true' if not note_id else 'false' }}">
+
+    <div class="editor-layout">
+        <section class="editor-main">
+            <div class="editor-toolbar-row">
+                <div class="autosave-indicator" id="autosave-indicator">
+                    <span class="indicator-dot"></span>
+                    <span class="indicator-text">Ready</span>
+                </div>
+                <div class="export-buttons">
+                    <button class="btn btn-export" data-format="txt">Export TXT</button>
+                    <button class="btn btn-export" data-format="docx">Export DOCX</button>
+                    <button class="btn btn-export" data-format="pdf">Export PDF</button>
+                </div>
+            </div>
+
+            <div class="editor-content-wrapper">
+                <input type="text" id="note-title" class="note-title-input" placeholder="Note Title" />
+                <textarea id="note-editor" class="note-editor-textarea"></textarea>
+            </div>
+        </section>
+
+        <aside class="metadata-panel">
+            <div class="panel-section">
+                <h3>Category</h3>
+                <select id="category-select" class="category-dropdown">
+                    <option value="">Uncategorized</option>
+                </select>
+            </div>
+
+            <div class="panel-section">
+                <h3>Tags</h3>
+                <div class="tags-input-wrapper">
+                    <div id="tags-display" class="tags-display"></div>
+                    <input type="text" id="tag-input" class="tag-input" placeholder="Add tag..." />
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>Linked Notes</h3>
+                <div id="linked-notes-list" class="linked-notes-list">
+                    <!-- Linked notes displayed here -->
+                </div>
+                <div class="add-link-control">
+                    <select id="link-note-select" class="link-dropdown">
+                        <option value="">Select note to link...</option>
+                    </select>
+                    <button id="add-link-btn" class="btn btn-small">Link</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>Attachments</h3>
+                <div id="attachments-list" class="attachments-list">
+                    <!-- Attachments displayed here -->
+                </div>
+                <label class="upload-label">
+                    <input type="file" id="file-upload-input" style="display:none;" multiple />
+                    <span class="btn btn-secondary btn-full">Upload File</span>
+                </label>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
