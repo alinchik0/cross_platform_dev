@@ -1,4 +1,4 @@
-# services/validation.py
+# FILE: services/validation.py
 """Input validation and sanitization helpers for the Writer's Map API.
 
 Provides reusable functions to validate request payloads and sanitize
@@ -31,12 +31,20 @@ def sanitize_text(value: str) -> str:
 
 
 def sanitize_html(value: str) -> str:
-	"""Sanitize HTML content by stripping dangerous tags and attributes."""
+	"""Sanitize HTML content by stripping dangerous tags and attributes.
+
+	Note: For production, consider adding `bleach` to requirements.txt with an
+	allowlist of safe tags (e.g., b, i, u, h1-h6, ul, ol, li, a). This basic
+	implementation removes script/style tags and javascript: URLs to prevent
+	common XSS vectors, addressing NFR-SEC-04.
+	"""
 	if not value:
 		return value
 
+	# Remove script and style blocks
 	cleaned = re.sub(r'(?is)<(script|style).*?>.*?</\1>', '', value)
 	cleaned = re.sub(r'(?is)<(script|style).*?/>', '', cleaned)
+	# Remove javascript: URLs (case-insensitive, with optional whitespace)
 	cleaned = re.sub(r'(?i)javascript\s*:', '', cleaned)
 	return cleaned.strip()
 
@@ -73,7 +81,7 @@ def validate_project_data(data: Dict[str, Any]) -> Tuple[bool, Optional[str], Di
 
 
 def validate_note_data(data: Dict[str, Any]) -> Tuple[bool, Optional[str], Dict[str, Any]]:
-	"""Validate payload for creating a note (title is required)."""
+	"""Validate payload for creating or updating a note."""
 	errors = []
 	sanitized = {}
 
@@ -126,36 +134,39 @@ def validate_note_data(data: Dict[str, Any]) -> Tuple[bool, Optional[str], Dict[
 
 
 def validate_note_update_data(data: Dict[str, Any]) -> Tuple[bool, Optional[str], Dict[str, Any]]:
-	"""Validate payload for updating a note. Title is optional, but at least one field must be present."""
+	"""Validate payload for updating a note (title is optional, but at least one field must be present)."""
 	errors = []
 	sanitized = {}
 
 	allowed_fields = {"title", "content", "category_id", "tags", "linked_note_ids"}
-	if not any(field in data for field in allowed_fields):
-		return False, "At least one field (title, content, category_id, tags, linked_note_ids) must be provided for update.", {}
+	present_fields = {k for k in data.keys() if k in allowed_fields}
+
+	if not present_fields:
+		return False, "At least one of the following fields must be provided: title, content, category_id, tags, linked_note_ids", {}
 
 	if "title" in data:
-		title = str(data["title"]).strip()
-		if not title:
-			errors.append("Title cannot be empty if provided.")
+		if not isinstance(data["title"], str) or not str(data["title"]).strip():
+			errors.append("Title must be a non-empty string if provided.")
 		else:
+			title = str(data["title"]).strip()
 			is_valid_len, err_len = validate_string_length(title, 255, "Title")
 			if not is_valid_len:
 				errors.append(err_len)
 			else:
 				sanitized["title"] = sanitize_text(title)
 
-	if "content" in data:
-		sanitized["content"] = sanitize_html(str(data["content"])) if data["content"] is not None else None
+	if "content" in data and data["content"] is not None:
+		sanitized["content"] = sanitize_html(str(data["content"]))
+	elif "content" in data:
+		sanitized["content"] = None
 
-	if "category_id" in data:
-		if data["category_id"] is not None:
-			if not isinstance(data["category_id"], int) or data["category_id"] <= 0:
-				errors.append("category_id must be a positive integer.")
-			else:
-				sanitized["category_id"] = data["category_id"]
+	if "category_id" in data and data["category_id"] is not None:
+		if not isinstance(data["category_id"], int) or data["category_id"] <= 0:
+			errors.append("category_id must be a positive integer.")
 		else:
-			sanitized["category_id"] = None
+			sanitized["category_id"] = data["category_id"]
+	elif "category_id" in data:
+		sanitized["category_id"] = None
 
 	if "tags" in data:
 		if not isinstance(data["tags"], list):

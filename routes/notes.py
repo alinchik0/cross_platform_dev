@@ -1,4 +1,4 @@
-# routes/notes.py
+# FILE: routes/notes.py
 """Note management API routes.
 
 Implements CRUD operations for notes, including filtering, search, and linking,
@@ -45,6 +45,7 @@ def get_notes(project_id: int):
 
 	notes = query.order_by(Note.updated_at.desc()).all()
 
+	# Use include_content=False for list views to keep payload small (NFR-PER-01)
 	return jsonify({"notes": [n.to_dict(include_content=False) for n in notes]}), 200
 
 
@@ -76,7 +77,7 @@ def create_note(project_id: int):
 	)
 
 	db.session.add(new_note)
-	db.session.flush()
+	db.session.flush()  # Get the note ID for tag/link associations
 
 	if "tags" in sanitized and sanitized["tags"]:
 		for tag_name in sanitized["tags"]:
@@ -113,7 +114,7 @@ def get_note(note_id: int):
 
 @notes_bp.route("/notes/<int:note_id>", methods=["PUT"])
 def update_note(note_id: int):
-	"""Update note content (utilized by the auto-save feature). Title is optional."""
+	"""Update note content (utilized by the auto-save feature)."""
 	note = Note.query.get(note_id)
 	if not note:
 		return jsonify({"error": "Note not found"}), 404

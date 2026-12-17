@@ -1,4 +1,4 @@
-# routes/__init__.py
+# FILE: routes/__init__.py
 """Blueprint registry.
 
 Modules are intentionally thin during Phase 1/2; they are populated in
@@ -7,6 +7,7 @@ for each route module.
 """
 
 from flask import Flask
+
 
 def register_blueprints(app: Flask) -> None:
     """Attach all domain blueprints to the application.

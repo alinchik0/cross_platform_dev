@@ -1,4 +1,4 @@
-# services/export_service.py
+# FILE: services/export_service.py
 """Export service for generating TXT, DOCX, and PDF documents.
 
 Implements FR-EX-01 to FR-EX-04, utilizing python-docx and fpdf2
@@ -110,7 +110,7 @@ def export_to_docx(notes: List[Note], project_title: str = "Export") -> str:
 
 
 def export_to_pdf(notes: List[Note], project_title: str = "Export") -> str:
-	"""Export notes to a PDF file using fpdf2 (pure Python, no system dependencies)."""
+	"""Export notes to a PDF file using fpdf2."""
 	export_folder = os.path.join(current_app.config["UPLOAD_FOLDER"], "exports")
 	os.makedirs(export_folder, exist_ok=True)
 
@@ -119,44 +119,35 @@ def export_to_pdf(notes: List[Note], project_title: str = "Export") -> str:
 
 	pdf = FPDF()
 	pdf.add_page()
-
-	# Title
-	pdf.set_font("Helvetica", "B", 16)
+	pdf.set_font("helvetica", "B", 16)
 	pdf.cell(0, 10, project_title, align="C")
 	pdf.ln(10)
 
-	# Date
-	pdf.set_font("Helvetica", "", 10)
+	pdf.set_font("helvetica", "I", 10)
 	pdf.cell(0, 10, f"Exported on: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", align="C")
-	pdf.ln(15)
+	pdf.ln(10)
 
 	for i, note in enumerate(notes):
 		if i > 0:
 			pdf.add_page()
 
-		# Note Title
-		pdf.set_font("Helvetica", "B", 14)
+		pdf.set_font("helvetica", "B", 14)
 		pdf.cell(0, 10, note.title)
 		pdf.ln(8)
 
-		# Metadata
-		pdf.set_font("Helvetica", "I", 10)
 		meta_parts = []
 		if note.category:
 			meta_parts.append(f"Category: {note.category.name}")
 		if note.tags:
 			meta_parts.append(f"Tags: {', '.join([t.name for t in note.tags])}")
+
 		if meta_parts:
+			pdf.set_font("helvetica", "I", 10)
 			pdf.cell(0, 8, " | ".join(meta_parts))
 			pdf.ln(8)
 
-		# Content
-		pdf.set_font("Helvetica", "", 11)
-		content = note.content or "<em>No content</em>"
-		clean_content = strip_html_tags(content)
-		if not clean_content:
-			clean_content = "No content"
-
+		pdf.set_font("helvetica", "", 11)
+		clean_content = strip_html_tags(note.content or "No content")
 		pdf.multi_cell(0, 6, clean_content)
 		pdf.ln(5)
 
