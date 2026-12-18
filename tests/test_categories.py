@@ -1,6 +1,7 @@
 # FILE: tests/test_categories.py
 import pytest
-
+from extensions import db
+from models.note import Note
 
 def test_get_categories_empty(client, sample_project, auth_headers):
 	response = client.get(f"/api/projects/{sample_project.id}/categories", headers=auth_headers)

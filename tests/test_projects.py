@@ -1,12 +1,11 @@
 # FILE: tests/test_projects.py
 import pytest
+from models.note import Note
 
-
-def test_get_projects_empty(client, sample_project, auth_headers):
-	response = client.get("/api/projects", headers=auth_headers)
-	assert response.status_code == 200
-	assert response.json["projects"] == []
-
+def test_get_projects_empty(client, auth_headers):
+    response = client.get("/api/projects", headers=auth_headers)
+    assert response.status_code == 200
+    assert response.json["projects"] == []
 
 def test_create_project(client, auth_headers):
 	response = client.post(
@@ -58,13 +57,19 @@ def test_delete_project(client, sample_project, auth_headers):
 
 
 def test_delete_project_cascade(client, sample_project, sample_note, auth_headers):
+	# Save the note ID before any session manipulation
+	note_id = sample_note.id
+
 	response = client.delete(f"/api/projects/{sample_project.id}", headers=auth_headers)
 	assert response.status_code == 200
 
-	# Verify note is cascade deleted
-	deleted_note = Note.query.get(sample_note.id)
-	assert deleted_note is None
+	# Clear identity map to avoid ObjectDeletedError
+	from extensions import db
+	db.session.expunge_all()
 
+	# Now do a clean query using the saved ID
+	deleted_note = db.session.get(Note, note_id)
+	assert deleted_note is None
 
 def test_get_projects_with_data(client, sample_project, auth_headers):
 	response = client.get("/api/projects", headers=auth_headers)

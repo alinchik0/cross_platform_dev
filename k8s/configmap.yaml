@@ -1,0 +1,17 @@
+# Kubernetes ConfigMap for non-sensitive application and database configuration
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: writers-map-config
+  namespace: default # Change to your target namespace
+  labels:
+    app: writers-map
+data:
+  # Application environment (development, testing, production)
+  WRITERS_MAP_CONFIG: "production"
+
+  # PostgreSQL connection settings (non-sensitive parts)
+  POSTGRES_HOST: "writers-map-postgres" # Should match the PostgreSQL service name (e.g., CloudNativePG cluster name)
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "writers_map"

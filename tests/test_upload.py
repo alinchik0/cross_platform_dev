@@ -1,7 +1,7 @@
 # FILE: tests/test_upload.py
 import io
 import pytest
-
+from extensions import db
 
 def test_upload_file_success(client, sample_note):
 	data = {

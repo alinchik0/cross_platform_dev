@@ -8,6 +8,7 @@ import os
 from typing import Optional
 
 from flask import Flask, jsonify
+from sqlalchemy import text
 
 import models  # noqa: F401  (registers all tables on db.metadata for Alembic)
 from config import config_by_name
@@ -39,6 +40,17 @@ def create_app(config_name: Optional[str] = None) -> Flask:
 
     _register_cli(app)
     _register_error_handlers(app)
+
+    # Health check endpoint for Kubernetes readiness/liveness probes
+    @app.route("/healthz")
+    def health_check():
+        try:
+            # Test database connection pool and connectivity (SQLAlchemy 2.0 compatible)
+            db.session.execute(text("SELECT 1"))
+            return jsonify({"status": "healthy", "database": "connected"}), 200
+        except Exception as e:
+            app.logger.error(f"Database health check failed: {e}")
+            return jsonify({"status": "unhealthy", "database": str(e)}), 500
 
     return app
 

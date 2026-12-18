@@ -1,10 +1,12 @@
 """Category model — user-defined taxonomy within a project."""
 
+import random
 from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from extensions import db
 
+PASTEL_COLORS = ["#b5ead7", "#c7ceea", "#ffdac1", "#fdfd96", "#ffb7b2"]
 
 class Category(db.Model):
     """A named grouping inside a project (e.g. "Characters", "Locations").
@@ -21,6 +23,9 @@ class Category(db.Model):
         ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True
     )
     name: Mapped[str] = mapped_column(String(128), nullable=False)
+    color: Mapped[str] = mapped_column(
+        String(32), nullable=False, default=lambda: random.choice(PASTEL_COLORS)
+    )
 
     project: Mapped["Project"] = relationship(back_populates="categories")
     # Read-only listing view; Note.category owns the FK column writes.
@@ -44,4 +49,5 @@ class Category(db.Model):
             "id": self.id,
             "project_id": self.project_id,
             "name": self.name,
+            "color": self.color,
         }

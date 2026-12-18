@@ -13,7 +13,6 @@ from sqlalchemy.engine import Engine
 db = SQLAlchemy()
 migrate = Migrate()
 
-
 @event.listens_for(Engine, "connect")
 def _enable_sqlite_foreign_keys(dbapi_connection, connection_record) -> None:
     """Enforce FK constraints (CASCADE / SET NULL) on every SQLite session.
@@ -22,10 +21,14 @@ def _enable_sqlite_foreign_keys(dbapi_connection, connection_record) -> None:
     foreign_keys`` is enabled per connection — it defaults to OFF for
     backward compatibility, so ON DELETE behavior would silently no-op.
 
+    This listener safely ignores non-SQLite connections (e.g., PostgreSQL).
+
     Args:
         dbapi_connection: Raw DBAPI connection being opened.
         connection_record: SQLAlchemy pool record (unused).
     """
-    cursor = dbapi_connection.cursor()
-    cursor.execute("PRAGMA foreign_keys=ON")
-    cursor.close()
+    # Only apply PRAGMA to sqlite3 connections to avoid errors on PostgreSQL
+    if dbapi_connection.__class__.__module__.startswith("sqlite3"):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()

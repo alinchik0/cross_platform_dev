@@ -1,12 +1,9 @@
 <!-- templates/editor.html -->
 {% extends "base.html" %}
 
+{% block title %}Note Editor - Writer's Map{% endblock %}
+
 {% block head %}
-{{ super() }}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/style.css">
 <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 {% endblock %}
 
@@ -23,25 +20,24 @@
                     <span class="indicator-dot"></span>
                     <span class="indicator-text">Ready</span>
                 </div>
-
-                {% if not note_id %}
-                <div id="create-note-section">
-                    <button id="create-note-btn" class="btn btn-primary">Create Note</button>
+                <div class="export-buttons" id="export-section" style="display: {% if note_id %}flex{% else %}none{% endif %};">
+                    <button class="btn btn-export" data-format="txt">TXT</button>
+                    <button class="btn btn-export" data-format="docx">DOCX</button>
+                    <button class="btn btn-export" data-format="pdf">PDF</button>
                 </div>
-                {% endif %}
-
-                {% if note_id %}
-                <div id="export-section" class="export-buttons">
-                    <button class="btn btn-export" data-format="txt">Export TXT</button>
-                    <button class="btn btn-export" data-format="docx">Export DOCX</button>
-                    <button class="btn btn-export" data-format="pdf">Export PDF</button>
-                </div>
-                {% endif %}
             </div>
 
             <div class="editor-content-wrapper">
                 <input type="text" id="note-title" class="note-title-input" placeholder="Note Title" />
+
                 <div id="note-editor"></div>
+
+                <div id="create-note-section" style="{% if note_id %}display: none;{% endif %}">
+                    <button id="create-note-btn" class="btn btn-primary btn-full">
+                        📝 Create Note
+                    </button>
+                    <p class="create-note-hint">Create the note to enable auto-save</p>
+                </div>
             </div>
         </section>
 
@@ -63,9 +59,7 @@
 
             <div class="panel-section">
                 <h3>Linked Notes</h3>
-                <div id="linked-notes-list" class="linked-notes-list">
-                    <!-- Linked notes displayed here -->
-                </div>
+                <div id="linked-notes-list" class="linked-notes-list"></div>
                 <div class="add-link-control">
                     <select id="link-note-select" class="link-dropdown">
                         <option value="">Select note to link...</option>
@@ -76,9 +70,7 @@
 
             <div class="panel-section">
                 <h3>Attachments</h3>
-                <div id="attachments-list" class="attachments-list">
-                    <!-- Attachments displayed here -->
-                </div>
+                <div id="attachments-list" class="attachments-list"></div>
                 <label class="upload-label">
                     <input type="file" id="file-upload-input" style="display:none;" multiple />
                     <span class="btn btn-secondary btn-full">Upload File</span>
@@ -90,7 +82,5 @@
 {% endblock %}
 
 {% block scripts %}
-{{ super() }}
 <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
-<script src="/static/js/main.js"></script>
 {% endblock %}

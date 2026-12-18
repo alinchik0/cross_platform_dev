@@ -1,4 +1,4 @@
-// static/js/main.js
+   // static/js/main.js
 /**
  * Writer's Map - Frontend Application
  * Vanilla JavaScript ES6+
@@ -388,7 +388,18 @@ async function loadNotes() {
 }
 
 function createNoteCard(note) {
-    const pastelClass = getRandomPastelClass();
+    let pastelClass = getRandomPastelClass();
+    if (note.category_color) {
+        const colorMap = {
+            '#b5ead7': 'pastel-mint',
+            '#c7ceea': 'pastel-lavender',
+            '#ffdac1': 'pastel-peach',
+            '#fdfd96': 'pastel-yellow',
+            '#ffb7b2': 'pastel-pink'
+        };
+        pastelClass = colorMap[note.category_color] || getRandomPastelClass();
+    }
+
     const preview = truncateText(stripHtml(note.content || ''), 100);
     const date = formatDate(note.created_at);
 

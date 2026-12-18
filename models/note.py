@@ -8,7 +8,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from extensions import db
 from models.association import note_links, note_tags
 
-
 def utcnow() -> datetime:
     """Return a timezone-aware UTC timestamp used as column default.
 
@@ -16,7 +15,6 @@ def utcnow() -> datetime:
         datetime: Current UTC time with tzinfo set.
     """
     return datetime.now(timezone.utc)
-
 
 class Note(db.Model):
     """A single rich-text note belonging to one project (FR-NC-03).
@@ -47,9 +45,6 @@ class Note(db.Model):
     )
 
     project: Mapped["Project"] = relationship(back_populates="notes")
-    # No back_populates on Category.notes: without it, SQLAlchemy never
-    # nulls the in-session relationship attribute and relies purely on
-    # the DB's ON DELETE SET NULL. expire_on_commit then refreshes reads.
     category: Mapped["Category | None"] = relationship(
         "Category", foreign_keys=[category_id], overlaps="notes"
     )
@@ -63,9 +58,6 @@ class Note(db.Model):
         back_populates="notes",
     )
 
-    # Self-referential links (FR-NC-05). Both directions use viewonly so
-    # SQLAlchemy never tries to write the same junction table twice;
-    # mutation goes through explicit insert/delete on note_links.
     linked_notes: Mapped[list["Note"]] = relationship(
         "Note",
         secondary=note_links,
@@ -98,6 +90,8 @@ class Note(db.Model):
             "id": self.id,
             "project_id": self.project_id,
             "category_id": self.category_id,
+            "category_name": self.category.name if self.category else None,
+            "category_color": self.category.color if self.category else None,
             "title": self.title,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,

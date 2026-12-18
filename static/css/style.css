@@ -812,3 +812,284 @@ body {
     .nav-container { padding: 1rem; }
     .toast-container { bottom: 1rem; right: 1rem; left: 1rem; }
 }
+
+/* Quill editor styles */
+#note-editor {
+    background: #fff;
+    border-radius: 0 0 8px 8px;
+    min-height: 400px;
+    font-family: 'Merriweather', serif;
+}
+.ql-toolbar.ql-snow {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px 8px 0 0;
+    background: #fafafa;
+}
+.ql-container.ql-snow {
+    border: 1px solid #e0e0e0;
+    border-top: none;
+    font-size: 16px;
+}
+.ql-editor {
+    min-height: 350px;
+    line-height: 1.8;
+}
+.ql-editor.ql-blank::before {
+    color: #999;
+    font-style: italic;
+}
+
+/* Create note button */
+#create-note-section {
+    margin-top: 20px;
+    padding: 20px;
+    background: rgba(181, 234, 215, 0.2);
+    border-radius: 12px;
+    text-align: center;
+}
+#create-note-btn {
+    background: linear-gradient(135deg, #b5ead7, #c7ceea);
+    color: #2c3e50;
+    border: none;
+    padding: 14px 28px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+#create-note-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.create-note-hint {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 8px;
+}
+
+/* Attachment preview */
+.attachment-preview {
+    max-width: 100%;
+    border-radius: 6px;
+    display: block;
+    margin-bottom: 4px;
+}
+.empty-hint {
+    font-size: 0.85rem;
+    color: #888;
+    font-style: italic;
+}
+.linked-note-link {
+    color: #5b7cfa;
+    text-decoration: none;
+}
+.linked-note-link:hover {
+    text-decoration: underline;
+}
+
+/* Fix Quill toolbar button interactions */
+.ql-toolbar button {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    user-select: none !important;
+}
+
+.ql-toolbar button:hover {
+    background: #f0f0f0 !important;
+}
+
+.ql-toolbar button.ql-active {
+    background: #e0e0e0 !important;
+}
+
+/* Ensure Quill editor is interactive */
+.ql-editor {
+    pointer-events: auto !important;
+    user-select: text !important;
+    cursor: text !important;
+}
+
+.ql-container {
+    pointer-events: auto !important;
+}
+
+/* Prevent any parent from blocking Quill interactions */
+.editor-content-wrapper * {
+    pointer-events: auto !important;
+}
+
+/* ============ SMALLER STICKER CARDS ============ */
+
+.projects-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.2rem;
+}
+
+.notes-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.project-card,
+.note-card {
+    padding: 1.2rem;
+}
+
+/* Smaller glue strip */
+.project-card::before,
+.note-card::before {
+    top: -5px;
+    width: 45%;
+    height: 10px;
+}
+
+/* Smaller folded corner */
+.project-card::after,
+.note-card::after {
+    border-width: 0 0 14px 14px;
+}
+
+.project-card:hover::after,
+.note-card:hover::after {
+    border-width: 0 0 18px 18px;
+}
+
+/* Adjusted typography for smaller cards */
+.project-card h3,
+.note-card h4 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.project-card p,
+.note-preview {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    -webkit-line-clamp: 4;
+}
+
+.project-meta,
+.note-meta {
+    font-size: 0.7rem;
+    padding-top: 0.5rem;
+}
+
+/* Smaller delete button */
+.delete-btn,
+.note-delete-btn {
+    font-size: 1rem;
+    top: 0.4rem;
+    right: 0.4rem;
+}
+
+/* ============ STICKER EFFECT FOR CARDS ============ */
+
+/* Grid with compact square cards */
+.projects-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.2rem;
+}
+
+.notes-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 1rem;
+}
+
+/* Square sticker cards */
+.project-card,
+.note-card {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 1.1rem 0.9rem 0.9rem;
+    border-radius: 2px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+/* Glue strip on top */
+.project-card::before,
+.note-card::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 45%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    z-index: 2;
+}
+
+/* Folded corner */
+.project-card::after,
+.note-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 16px 16px;
+    border-color: transparent transparent rgba(0, 0, 0, 0.1) transparent;
+    transition: border-width var(--transition-normal);
+    pointer-events: none;
+}
+
+.project-card:hover::after,
+.note-card:hover::after {
+    border-width: 0 0 22px 22px;
+}
+
+/* Natural rotation pattern */
+.project-card:nth-child(5n+1),
+.note-card:nth-child(5n+1) { transform: rotate(-1.2deg); }
+.project-card:nth-child(5n+2),
+.note-card:nth-child(5n+2) { transform: rotate(0.8deg); }
+.project-card:nth-child(5n+3),
+.note-card:nth-child(5n+3) { transform: rotate(-0.5deg); }
+.project-card:nth-child(5n+4),
+.note-card:nth-child(5n+4) { transform: rotate(1.5deg); }
+.project-card:nth-child(5n+5),
+.note-card:nth-child(5n+5) { transform: rotate(-0.8deg); }
+
+/* Compact typography inside cards */
+.project-card h3,
+.note-card h4 {
+    font-size: 1rem;
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+}
+
+.project-card p,
+.note-preview {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    flex-grow: 1;
+    margin-bottom: 0.6rem;
+    -webkit-line-clamp: 4;
+}
+
+.project-meta,
+.note-meta {
+    font-size: 0.72rem;
+    padding-top: 0.4rem;
+    border-top: 1px dashed rgba(0, 0, 0, 0.15);
+}
+
+/* Tags and badges smaller to fit */
+.tag-pill,
+.category-badge {
+    font-size: 0.65rem;
+    padding: 0.1rem 0.4rem;
+}
+
+.tags-container {
+    gap: 0.2rem;
+    margin-bottom: 0.4rem;
+}
