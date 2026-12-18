@@ -1,7 +1,14 @@
 <!-- templates/editor.html -->
 {% extends "base.html" %}
 
-{% block title %}Note Editor - Writer's Map{% endblock %}
+{% block head %}
+{{ super() }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+{% endblock %}
 
 {% block content %}
 <div class="editor-page"
@@ -16,16 +23,25 @@
                     <span class="indicator-dot"></span>
                     <span class="indicator-text">Ready</span>
                 </div>
-                <div class="export-buttons">
+
+                {% if not note_id %}
+                <div id="create-note-section">
+                    <button id="create-note-btn" class="btn btn-primary">Create Note</button>
+                </div>
+                {% endif %}
+
+                {% if note_id %}
+                <div id="export-section" class="export-buttons">
                     <button class="btn btn-export" data-format="txt">Export TXT</button>
                     <button class="btn btn-export" data-format="docx">Export DOCX</button>
                     <button class="btn btn-export" data-format="pdf">Export PDF</button>
                 </div>
+                {% endif %}
             </div>
 
             <div class="editor-content-wrapper">
                 <input type="text" id="note-title" class="note-title-input" placeholder="Note Title" />
-                <textarea id="note-editor" class="note-editor-textarea"></textarea>
+                <div id="note-editor"></div>
             </div>
         </section>
 
@@ -74,5 +90,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+{{ super() }}
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+<script src="/static/js/main.js"></script>
 {% endblock %}
