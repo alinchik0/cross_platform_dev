@@ -10,6 +10,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 INSTANCE_DIR = BASE_DIR / "instance"
 
+
 def get_database_uri() -> str:
     """Determine database URI based on environment variables."""
     postgres_user = os.environ.get("POSTGRES_USER")
@@ -25,6 +26,7 @@ def get_database_uri() -> str:
     # Fallback to SQLite for local development (backward compatibility)
     return f"sqlite:///{(INSTANCE_DIR / 'writers_map.db').as_posix()}"
 
+
 def get_engine_options() -> dict:
     """Return connection pool settings for PostgreSQL, empty for SQLite."""
     postgres_user = os.environ.get("POSTGRES_USER")
@@ -39,6 +41,7 @@ def get_engine_options() -> dict:
             "pool_recycle": 1800,  # Recycle connections every 30 minutes to prevent stale connections
         }
     return {}
+
 
 class Config:
     """Base configuration shared by all environments."""
@@ -64,9 +67,14 @@ class Config:
     # Auto-save cadence surfaced to the frontend via an API/bootstrap value.
     AUTO_SAVE_INTERVAL_SECONDS = 120
 
+    # Observability
+    JAEGER_ENDPOINT = os.environ.get("JAEGER_ENDPOINT", "http://jaeger-collector.monitoring.svc.cluster.local:4318")
+
+
 class DevelopmentConfig(Config):
     """Local development settings with verbose errors and auto-reload."""
     DEBUG = True
+
 
 class TestingConfig(Config):
     """Isolated in-memory database so tests never touch developer data."""
@@ -76,10 +84,12 @@ class TestingConfig(Config):
     SQLALCHEMY_ENGINE_OPTIONS = {}
     WTF_CSRF_ENABLED = False
 
+
 class ProductionConfig(Config):
     """Hardened settings; relies on PostgreSQL via environment variables."""
     DEBUG = False
     TESTING = False
+
 
 config_by_name = {
     "development": DevelopmentConfig,

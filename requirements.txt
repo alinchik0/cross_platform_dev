@@ -1,4 +1,3 @@
-# Writer's Map — backend dependencies (strictly pinned per NFR-COM-03)
 Flask==3.1.1
 Werkzeug==3.1.3
 Jinja2==3.1.6
@@ -19,3 +18,10 @@ pytest==7.4.3
 pytest-cov==4.1.0
 psycopg2-binary==2.9.9
 gunicorn==21.2.0
+prometheus-flask-exporter==0.23.0
+opentelemetry-api==1.21.0
+opentelemetry-sdk==1.21.0
+opentelemetry-instrumentation-flask==0.42b0
+opentelemetry-instrumentation-sqlalchemy==0.42b0
+opentelemetry-exporter-otlp==1.21.0
+opentelemetry-instrumentation-logging==0.42b0
