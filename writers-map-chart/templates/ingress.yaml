@@ -1,0 +1,22 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: writers-map
+  namespace: writers-map
+  labels:
+    app.kubernetes.io/name: writers-map
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: writers-map
+                port:
+                  number: {{ .Values.service.port }}
+{{- end }}

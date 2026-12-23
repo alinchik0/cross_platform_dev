@@ -1,0 +1,32 @@
+replicaCount: 2
+
+image:
+  repository: writers-map
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 5000
+
+resources:
+  requests:
+    memory: "128Mi"
+    cpu: "100m"
+  limits:
+    memory: "256Mi"
+    cpu: "250m"
+
+env:
+  WRITERS_MAP_CONFIG: production
+  POSTGRES_HOST: writers-map-postgres-rw.writers-map.svc.cluster.local
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: writers_map
+
+secretName: writers-map-postgres-secret
+
+ingress:
+  enabled: false
+  className: traefik
+  host: writers-map.local
