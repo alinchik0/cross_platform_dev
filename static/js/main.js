@@ -545,7 +545,13 @@ async function loadNote(noteId) {
     try {
         const response = await apiCall(`/notes/${noteId}`);
         const note = response.note || response;
-        originalNoteData = { ...note };
+        originalNoteData = {
+            title: note.title,
+            content: note.content,
+            category_id: note.category_id,
+            tags: note.tags || [],
+            linked_note_ids: note.linked_note_ids || []
+        };
 
         const titleInput = document.getElementById('note-title');
         if (titleInput) titleInput.value = note.title || '';
@@ -737,6 +743,13 @@ function getCurrentTags() {
     if (!tagsDisplay) return [];
     const pills = tagsDisplay.querySelectorAll('.tag-pill-editable');
     return Array.from(pills).map(pill => pill.dataset.tag);
+}
+
+function getLinkedNoteIds() {
+    const list = document.getElementById('linked-notes-list');
+    if (!list) return [];
+    const items = list.querySelectorAll('.linked-note-item');
+    return Array.from(items).map(item => parseInt(item.dataset.linkedId));
 }
 
 function renderTags(tags) {
