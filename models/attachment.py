@@ -1,11 +1,13 @@
 """Attachment model — metadata for media files stored on the local disk."""
 
+from __future__ import annotations
 from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from extensions import db
+
 
 
 def utcnow() -> datetime:

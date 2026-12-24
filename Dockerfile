@@ -5,7 +5,8 @@ FROM python:3.11-slim
 WORKDIR /app
 
 # Install system dependencies for WeasyPrint and psycopg2
-RUN apt-get update && apt-get install -y \
+# DS-0029 fix: added --no-install-recommends
+RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     libpq-dev \
     libcairo2 \
@@ -15,6 +16,10 @@ RUN apt-get update && apt-get install -y \
     libffi-dev \
     shared-mime-info \
     && rm -rf /var/lib/apt/lists/*
+
+# Create non-root user
+# DS-0002 fix: add USER command
+RUN useradd -m -u 1000 appuser
 
 # Copy requirements first for better layer caching
 COPY requirements.txt .
@@ -26,8 +31,18 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # Copy application code
 COPY . .
 
+# Change ownership to non-root user
+RUN chown -R appuser:appuser /app
+
+# Switch to non-root user
+USER appuser
+
 # Expose port
 EXPOSE 5000
+
+# DS-0026 fix: add HEALTHCHECK
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/healthz')" || exit 1
 
 # Run with gunicorn
 CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "120", "--access-logfile", "-", "app:app"]

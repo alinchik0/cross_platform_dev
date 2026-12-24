@@ -1,5 +1,5 @@
 """Note model — the central content unit of Writer's Map."""
-
+from __future__ import annotations
 from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, ForeignKey, String, Text

@@ -1,5 +1,5 @@
 """Project model — top-level container for notes and categories."""
-
+from __future__ import annotations
 from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, String, Text
