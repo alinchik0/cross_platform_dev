@@ -27,6 +27,6 @@ env:
 secretName: writers-map-postgres-secret
 
 ingress:
-  enabled: false
+  enabled: true
   className: traefik
   host: writers-map.local
