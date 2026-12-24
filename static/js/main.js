@@ -693,6 +693,7 @@ async function saveNote() {
     const content = quillInstance ? quillInstance.root.innerHTML : '';
     const categoryId = categorySelect ? categorySelect.value : '';
     const tags = getCurrentTags();
+    const linkedNoteIds = getLinkedNoteIds();
 
     const payload = {};
 
@@ -703,6 +704,9 @@ async function saveNote() {
     }
     if (JSON.stringify(tags) !== JSON.stringify(originalNoteData.tags || [])) {
         payload.tags = tags;
+    }
+    if (JSON.stringify(linkedNoteIds) !== JSON.stringify(originalNoteData.linked_note_ids || [])) {
+        payload.linked_note_ids = linkedNoteIds;
     }
 
     if (Object.keys(payload).length === 0) {
