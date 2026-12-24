@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Note Map - Writer's Map{% endblock %}
+
+{% block head %}
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vis-network@9.1.2/standalone/umd/vis-network.min.js"></script>
+<style>
+    .map-page {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    .map-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    .map-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+    #graph-container {
+        width: 100%;
+        height: 80vh;
+        background-color: var(--white);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        position: relative;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="map-page" data-project-id="{{ project_id }}">
+    <div class="map-header">
+        <h1>🗺️ Note Map</h1>
+        <a href="/project/{{ project_id }}" class="btn btn-secondary">← Back to Project</a>
+    </div>
+    <div id="graph-container"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/note-map.js"></script>
+{% endblock %}

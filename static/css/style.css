@@ -888,6 +888,43 @@ body {
     text-decoration: underline;
 }
 
+### ADD AFTER the existing .linked-notes-list styles (around line 500):
+
+.link-search-input {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--gray-medium);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+}
+
+.link-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--white);
+    border: 1px solid var(--gray-medium);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 10;
+    margin-top: 4px;
+}
+
+.suggestion-item {
+    padding: 0.5rem 0.8rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background-color var(--transition-fast);
+}
+
+.suggestion-item:hover {
+    background-color: var(--gray-light);
+}
+
 /* Fix Quill toolbar button interactions */
 .ql-toolbar button {
     pointer-events: auto !important;

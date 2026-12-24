@@ -48,7 +48,10 @@
     <main class="notes-area">
         <header class="notes-header">
             <h2>Notes</h2>
-            <a href="/project/{{ project_id }}/note/new" class="btn btn-primary">+ New Note</a>
+            <div style="display: flex; gap: 0.8rem;">
+                <a href="/project/{{ project_id }}/map" class="btn btn-secondary">🗺️ Note Map</a>
+                <a href="/project/{{ project_id }}/note/new" class="btn btn-primary">+ New Note</a>
+            </div>
         </header>
         <div id="notes-grid" class="notes-grid">
             <!-- Notes loaded via JS -->
